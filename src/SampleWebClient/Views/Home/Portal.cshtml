@@ -1,0 +1,48 @@
+@model SampleWebClient.Models.HomeViewModel
+@{
+    ViewData["Title"] = "OAuth Portal";
+}
+
+<section class="portal-shell">
+    <header class="portal-header">
+        <h1>Client Web OAuth Portal</h1>
+        <p>Esta pagina emula un cliente web real autenticado con Authorization Code + PKCE.</p>
+    </header>
+
+    <div class="portal-grid">
+        <article class="portal-card">
+            <h2>Session</h2>
+            <p><strong>User:</strong> @Model.Username</p>
+            <p><strong>Status:</strong> @(Model.IsAuthenticated ? "Authenticated" : "Anonymous")</p>
+            <a class="btn btn-outline-danger" asp-controller="Account" asp-action="Logout">Sign out</a>
+        </article>
+
+        <article class="portal-card">
+            <h2>Access Token Preview</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.AccessTokenPreview))
+            {
+                <pre>@Model.AccessTokenPreview</pre>
+            }
+            else
+            {
+                <p>No token preview available.</p>
+            }
+        </article>
+
+        <article class="portal-card portal-card-wide">
+            <h2>Protected API Response</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.ApiPayload))
+            {
+                <pre>@Model.ApiPayload</pre>
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.ApiError))
+            {
+                <p class="text-danger">@Model.ApiError</p>
+            }
+            else
+            {
+                <p>No API response yet.</p>
+            }
+        </article>
+    </div>
+</section>

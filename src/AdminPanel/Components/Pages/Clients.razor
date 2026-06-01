@@ -1,0 +1,198 @@
+@page "/clients"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using AdminPanel.Models
+@using Polaper.OpenId.Shared.Services
+@inject ClientManagementService ClientManagementService
+@inject TokenRevocationService TokenRevocationService
+
+<PageTitle>OAuth Clients</PageTitle>
+
+<section class="content-panel">
+    <div class="content-panel-header">
+        <div>
+            <h1>OAuth Clients</h1>
+            <p>Manage client_credentials clients for machine-to-machine access.</p>
+        </div>
+        <button class="btn btn-outline-primary" @onclick="LoadAsync">Refresh</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(StatusMessage))
+    {
+        <div class="alert alert-info">@StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(LatestClientSecret))
+    {
+        <div class="secret-banner">
+            <strong>Client secret (shown only once):</strong>
+            <code>@LatestClientSecret</code>
+        </div>
+    }
+
+    <EditForm Model="CreateModel" OnValidSubmit="CreateAsync" FormName="clients-create-form" class="form-grid">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label>Client ID</label>
+            <InputText class="form-control" @bind-Value="CreateModel.ClientId" />
+        </div>
+        <div>
+            <label>Display Name</label>
+            <InputText class="form-control" @bind-Value="CreateModel.DisplayName" />
+        </div>
+        <div>
+            <label>Scope</label>
+            <InputText class="form-control" @bind-Value="CreateModel.Scope" />
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" disabled="@IsBusy">Create client</button>
+        </div>
+    </EditForm>
+
+    <div class="table-wrap">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Client ID</th>
+                    <th>Name</th>
+                    <th>Token Access</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ClientItems.Count == 0)
+                {
+                    <tr><td colspan="4">No clients created yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var client in ClientItems)
+                    {
+                        <tr>
+                            <td><code>@client.ClientId</code></td>
+                            <td>@client.DisplayName</td>
+                            <td>@(client.HasTokenEndpointPermission ? "Enabled" : "Disabled")</td>
+                            <td class="actions-cell">
+                                <button class="btn btn-sm btn-outline-warning" @onclick="() => RevokeAsync(client.ClientId)" disabled="@IsBusy">Revoke</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteAsync(client.ClientId)" disabled="@IsBusy">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private readonly List<ClientView> ClientItems = [];
+    private readonly ClientCreateInput CreateModel = new();
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? StatusMessage;
+    private string? LatestClientSecret;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            ClientItems.Clear();
+            ClientItems.AddRange(await ClientManagementService.ListAsync());
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            LatestClientSecret = await ClientManagementService.CreateClientCredentialsAsync(
+                CreateModel.ClientId.Trim(),
+                CreateModel.DisplayName.Trim(),
+                CreateModel.Scope.Trim());
+
+            StatusMessage = "Client created successfully.";
+            CreateModel.ClientId = string.Empty;
+            CreateModel.DisplayName = string.Empty;
+            CreateModel.Scope = "api";
+
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task DeleteAsync(string clientId)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+
+        try
+        {
+            await ClientManagementService.DeleteAsync(clientId);
+            StatusMessage = $"Client '{clientId}' removed.";
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task RevokeAsync(string clientId)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var total = await TokenRevocationService.RevokeByClientIdAsync(clientId);
+            StatusMessage = $"Revoked {total} authorization(s) for '{clientId}'.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

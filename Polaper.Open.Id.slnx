@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AdminPanel/AdminPanel.csproj" />
+    <Project Path="src/AuthServer/AuthServer.csproj" />
+    <Project Path="src/Polaper.OpenId.Shared/Polaper.OpenId.Shared.csproj" />
+    <Project Path="src/SampleApi/SampleApi.csproj" />
+    <Project Path="src/SampleWebClient/SampleWebClient.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,44 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using AdminPanel.Models
+
+<PageTitle>Admin Login</PageTitle>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1>Polaper Admin</h1>
+        <p class="auth-subtitle">Sign in to manage OAuth clients and admin users.</p>
+
+        <form method="post" action="/account/login" class="auth-form">
+            <input type="hidden" name="returnUrl" value="@SafeReturnUrl" />
+            <label for="username">Username</label>
+            <input id="username" class="form-control" name="username" autocomplete="username" required />
+
+            <label for="password">Password</label>
+            <input id="password" type="password" class="form-control" name="password" autocomplete="current-password" required />
+
+            @if (ShowInvalidCredentials)
+            {
+                <div class="alert alert-danger">Invalid username or password.</div>
+            }
+
+            <button class="btn btn-primary w-100" type="submit">
+                Sign in
+            </button>
+        </form>
+
+        <p class="auth-help">Default admin: <code>admin</code> / <code>Admin123!</code></p>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    private bool ShowInvalidCredentials => string.Equals(Error, "invalid", StringComparison.OrdinalIgnoreCase);
+
+    private string SafeReturnUrl => string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl;
+}

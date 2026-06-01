@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PAGE_TITLE}}</title>
+  <style>
+    :root {
+      --accent: {{ACCENT_COLOR}};
+      --bg-start: #f4f7fb;
+      --bg-end: #dfe9f5;
+      --text-main: #1f2b38;
+      --text-soft: #5d6b7a;
+      --surface: #ffffff;
+      --border: #d4dde7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Noto Sans", sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top left, #f9fbff 0%, var(--bg-start) 44%, var(--bg-end) 100%);
+      display: grid;
+      place-items: center;
+      padding: 1.2rem;
+    }
+
+    .shell {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 52px rgba(13, 30, 48, 0.16);
+      border: 1px solid #dbe3ec;
+      background: var(--surface);
+    }
+
+    .hero {
+      padding: 2rem;
+      background:
+        linear-gradient(150deg, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0.34) 100%),
+        linear-gradient(140deg, color-mix(in srgb, var(--accent) 30%, #ffffff 70%) 0%, #d9e9f6 70%);
+      border-right: 1px solid #dbe3ec;
+      display: grid;
+      gap: 1rem;
+      align-content: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      width: fit-content;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: color-mix(in srgb, var(--accent) 15%, #ffffff 85%);
+      color: color-mix(in srgb, var(--accent) 72%, #12283a 28%);
+      border: 1px solid color-mix(in srgb, var(--accent) 20%, #ffffff 80%);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #2d4154;
+      max-width: 36ch;
+    }
+
+    .features {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      color: #365066;
+      font-size: 0.93rem;
+    }
+
+    .features li::before {
+      content: "- ";
+      color: color-mix(in srgb, var(--accent) 72%, #0d273b 28%);
+      font-weight: 700;
+    }
+
+    .panel {
+      padding: 2rem;
+      display: grid;
+      align-content: center;
+    }
+
+    .panel-header {
+      margin: 0 0 0.8rem;
+      font-size: 1.28rem;
+    }
+
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--text-soft);
+    }
+
+    form {
+      display: grid;
+      gap: 0.78rem;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #344a5f;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.66rem 0.74rem;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 130ms ease, box-shadow 130ms ease;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: color-mix(in srgb, var(--accent) 65%, #ffffff 35%);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, #ffffff 78%);
+    }
+
+    button {
+      margin-top: 0.2rem;
+      border: 0;
+      border-radius: 10px;
+      padding: 0.74rem;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 78%, #0f2a41 22%) 0%, var(--accent) 100%);
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    button:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .help {
+      margin: 0.95rem 0 0;
+      font-size: 0.84rem;
+      color: #5a6d7f;
+      line-height: 1.45;
+    }
+
+    .help code {
+      font-size: 0.83rem;
+      background: #f0f4f8;
+      border: 1px solid #d7e0ea;
+      border-radius: 6px;
+      padding: 0.05rem 0.3rem;
+    }
+
+    @media (max-width: 840px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        border-right: 0;
+        border-bottom: 1px solid #dbe3ec;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <span class="badge">OAuth2 / OpenID Connect</span>
+      <h1>{{BRAND_TITLE}}</h1>
+      <p>{{SUBTITLE}}</p>
+      <ul class="features">
+        <li>Authorization Code flow with PKCE</li>
+        <li>Client Credentials for M2M</li>
+        <li>Token claims and scopes management</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-header">Sign in</h2>
+      <p class="subtitle">Use your local account to approve the authentication request.</p>
+
+      <form method="post" action="/account/login">
+        <input type="hidden" name="returnUrl" value="{{RETURN_URL}}" />
+
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit">Continue</button>
+      </form>
+
+      <p class="help">{{HELP_TEXT}}</p>
+    </section>
+  </main>
+</body>
+</html>

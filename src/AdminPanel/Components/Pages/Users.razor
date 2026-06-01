@@ -1,0 +1,158 @@
+@page "/users"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using AdminPanel.Models
+@inject Polaper.OpenId.Shared.Services.AdminUserService AdminUserService
+
+<PageTitle>Admin Users</PageTitle>
+
+<section class="content-panel">
+    <div class="content-panel-header">
+        <div>
+            <h1>Admin Users</h1>
+            <p>Create and enable/disable local admin accounts.</p>
+        </div>
+        <button class="btn btn-outline-primary" @onclick="LoadAsync">Refresh</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(StatusMessage))
+    {
+        <div class="alert alert-info">@StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <EditForm Model="CreateModel" OnValidSubmit="CreateAsync" FormName="users-create-form" class="form-grid">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label>Username</label>
+            <InputText class="form-control" @bind-Value="CreateModel.Username" />
+        </div>
+        <div>
+            <label>Password</label>
+            <InputText class="form-control" type="password" @bind-Value="CreateModel.Password" />
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" disabled="@IsBusy">Create user</button>
+        </div>
+    </EditForm>
+
+    <div class="table-wrap">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (UserItems.Count == 0)
+                {
+                    <tr><td colspan="4">No admin users found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var user in UserItems)
+                    {
+                        <tr>
+                            <td>@user.Username</td>
+                            <td>@(user.IsActive ? "Active" : "Inactive")</td>
+                            <td>@user.CreatedAtUtc.ToString("u")</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleAsync(user.Id)" disabled="@IsBusy">
+                                    @(user.IsActive ? "Disable" : "Enable")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private readonly List<Polaper.OpenId.Shared.Domain.AdminUser> UserItems = [];
+    private readonly AdminUserCreateInput CreateModel = new();
+    private bool IsBusy;
+    private string? ErrorMessage;
+    private string? StatusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            UserItems.Clear();
+            UserItems.AddRange(await AdminUserService.ListAsync());
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+        StatusMessage = null;
+
+        try
+        {
+            await AdminUserService.CreateAsync(CreateModel.Username, CreateModel.Password);
+            StatusMessage = "Admin user created.";
+            CreateModel.Username = string.Empty;
+            CreateModel.Password = string.Empty;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task ToggleAsync(int id)
+    {
+        IsBusy = true;
+        ErrorMessage = null;
+
+        try
+        {
+            await AdminUserService.ToggleStatusAsync(id);
+            StatusMessage = "User status updated.";
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+}

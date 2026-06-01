@@ -1,0 +1,31 @@
+﻿@inherits LayoutComponentBase
+@inject AdminPanel.Services.AdminSessionAccessor Session
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <div class="top-row-title">OpenId Admin Console</div>
+            @if (Session.IsAuthenticated)
+            {
+                <div class="top-row-actions">
+                    <span class="top-row-user">@Session.Username</span>
+                    <a href="/logout">Sign out</a>
+                </div>
+            }
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

@@ -1,0 +1,28 @@
+﻿@page "/"
+@attribute [Authorize]
+
+<PageTitle>Dashboard</PageTitle>
+
+<section class="content-panel">
+    <div class="content-panel-header">
+        <div>
+            <h1>Authorization Operations</h1>
+            <p>Control OAuth clients, local admins and token revocation from a single console.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <a class="dashboard-card" href="/clients">
+            <h2>OAuth Clients</h2>
+            <p>Create machine clients, distribute secret once, revoke access instantly.</p>
+        </a>
+        <a class="dashboard-card" href="/users">
+            <h2>Admin Users</h2>
+            <p>Manage local admin accounts for the panel with PBKDF2 hashed passwords.</p>
+        </a>
+        <div class="dashboard-card">
+            <h2>Security Baseline</h2>
+            <p>PKCE enabled, client_credentials enabled, isolated cookie auth for panel.</p>
+        </div>
+    </div>
+</section>

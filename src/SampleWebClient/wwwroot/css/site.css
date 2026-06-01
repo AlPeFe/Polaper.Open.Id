@@ -1,0 +1,112 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  font-family: "Segoe UI", "Noto Sans", sans-serif;
+  background: radial-gradient(circle at top left, #f6fbff 0%, #ebf4fb 50%, #e2edf7 100%);
+}
+
+.top-nav {
+  background: linear-gradient(120deg, #0f3d57 0%, #1a628f 100%);
+  border-bottom: 1px solid #0d3249;
+  box-shadow: 0 10px 24px rgba(12, 37, 58, 0.2);
+}
+
+.hero-shell {
+  display: grid;
+  place-items: center;
+  min-height: 66vh;
+}
+
+.hero-card {
+  width: min(900px, 100%);
+  border: 1px solid #d7e4f0;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #ffffff 0%, #f2f8fd 100%);
+  box-shadow: 0 18px 45px rgba(19, 48, 71, 0.14);
+  padding: 2rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  border: 1px solid #bbd4ea;
+  background: #e8f3fc;
+  color: #204e70;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1.25rem;
+}
+
+.portal-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.portal-header h1 {
+  margin-bottom: 0.3rem;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.portal-card {
+  border: 1px solid #d7e3ee;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 1rem;
+  box-shadow: 0 10px 22px rgba(16, 43, 67, 0.08);
+}
+
+.portal-card-wide {
+  grid-column: span 2;
+}
+
+.portal-card pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #f3f8fc;
+  border: 1px solid #d8e4ef;
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.footer {
+  border-top: 1px solid #d1dfeb;
+  margin-top: 1.2rem;
+  padding-top: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .portal-card-wide {
+    grid-column: span 1;
+  }
+}
